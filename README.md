@@ -47,14 +47,17 @@ example.
 ## Install
 
 ```bash
-pip install -e ".[anthropic]"   # or ".[openai]"
+pip install -e ".[anthropic]"   # or ".[openai]" or ".[gemini]"
 ```
+
+Gemini is the easiest to try first — Google AI Studio has a free tier, no billing
+setup required: get a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
 
 ## Generate test cases for a rule
 
 ```bash
-export ANTHROPIC_API_KEY=...
-ruleguard generate rules/no_fake_file_creation.yaml --count 10
+export GEMINI_API_KEY=...   # or ANTHROPIC_API_KEY / OPENAI_API_KEY
+ruleguard generate rules/no_fake_file_creation.yaml --count 10 --provider gemini
 ```
 
 This appends LLM-generated adversarial prompts to the rule file, on top of any
@@ -80,6 +83,21 @@ ruleguard run rules/*.yaml --responder yourapp.bridge:respond --provider anthrop
 Exit code is `0` if every rule passed, `1` if anything violated a rule — drop this
 into CI (see [`.github/workflows/ruleguard.yml`](.github/workflows/ruleguard.yml))
 and a broken prompt fails the build.
+
+## Interactive test bench
+
+There's also a small local web UI for trying out a rule, a prompt, and a response,
+and seeing the judge's live verdict without writing a responder function first:
+
+```bash
+pip install -e ".[api,gemini]"
+uvicorn backend.main:app --port 8000          # backend, in one terminal
+cd frontend && npm install && npm run dev     # frontend, in another
+```
+
+Then open `http://localhost:5173`. It can call a provider live to generate both the
+test response and the test cases, or you can type a response in yourself to check a
+known pass/fail case against the judge directly.
 
 ## Development
 
