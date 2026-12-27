@@ -7,11 +7,14 @@ requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [
     "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
 ]
 
 [project.optional-dependencies]
 anthropic = ["anthropic>=0.30.0"]
 openai = ["openai>=1.30.0"]
+gemini = ["google-genai>=0.3.0"]
+api = ["fastapi>=0.110.0", "uvicorn>=0.29.0"]
 dev = ["pytest>=8.0.0"]
 
 [project.scripts]

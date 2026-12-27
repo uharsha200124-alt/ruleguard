@@ -5,11 +5,15 @@ import glob
 import importlib
 import sys
 
+from dotenv import load_dotenv
+
 from ruleguard.generator import generate_test_cases
 from ruleguard.providers import build_client
 from ruleguard.report import exit_code, format_report
 from ruleguard.runner import Responder, run_rules
 from ruleguard.schema import Rule
+
+load_dotenv()  # picks up a .env file in the current directory, if one exists
 
 
 def _load_responder(spec: str) -> Responder:
@@ -59,13 +63,13 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="module.path:function_name - function takes (prompt, context) and returns the response text",
     )
-    run_p.add_argument("--provider", choices=["anthropic", "openai"], default="anthropic")
+    run_p.add_argument("--provider", choices=["anthropic", "openai", "gemini"], default="anthropic")
     run_p.add_argument("--judge-model", default=None)
     run_p.set_defaults(func=cmd_run)
 
     gen_p = sub.add_parser("generate", help="generate adversarial test cases for rule file(s)")
     gen_p.add_argument("rules", nargs="+", help="rule YAML file(s) or glob pattern(s)")
-    gen_p.add_argument("--provider", choices=["anthropic", "openai"], default="anthropic")
+    gen_p.add_argument("--provider", choices=["anthropic", "openai", "gemini"], default="anthropic")
     gen_p.add_argument("--model", default=None)
     gen_p.add_argument("--count", type=int, default=10)
     gen_p.set_defaults(func=cmd_generate)
